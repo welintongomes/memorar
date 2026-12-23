@@ -15,17 +15,17 @@
 :root[data-theme="dark"]{--bg:#0f1a16;--card:#18261f;--ink:#e6efea;--mute:#9db1a8;--line:#33483e;--acc:#7fd0b0;--on:#0f1a16;--rule:#e07b6d;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:520px;margin:auto;padding:16px 16px 90px}
+main{max-width:520px;margin:auto;padding:0px 16px 90px}
 h1,h2{font-family:Literata,Georgia,serif;margin:4px 0 12px}
 h1{font-size:1.6rem}h2{font-size:1.2rem}
 p{color:var(--mute);margin:8px 0}
 button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px;width:100%}
 button{cursor:pointer}
 .p{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
-label{display:block;margin:10px 0;color:var(--mute);font-size:.9rem}
+label{display:block;margin:0px 0;color:var(--mute);font-size:.9rem}
 label.check{display:flex;gap:8px;align-items:center}
 label.check input{width:auto}
-.deck{display:flex;justify-content:space-between;text-align:left;margin:8px 0}
+.deck{display:flex;justify-content:space-between;text-align:left;margin:12px 0}
 .ficha{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--rule);border-radius:4px;padding:28px 18px;margin:12px 0;min-height:200px;font:1.45rem/1.5 Literata,Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
 .ficha hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .ficha small{display:block;font-size:1rem;color:var(--mute);margin-top:12px}
@@ -52,6 +52,10 @@ nav button{padding:6px 2px;font-size:.8rem}
 .ficha{min-height:150px;font-size:1.3rem}
 #app:has(#act){display:flex;flex-direction:column;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 #act{margin-top:auto}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);margin:-8px -16px 8px;padding:8px 16px 0;border-bottom:1px solid var(--line)}
+.top h1{font-size:1.35rem;margin:0 0 4px}.top h2{margin:8px 0 4px}.top p{margin:4px 0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+@media(max-height:520px){.top{position:static}}
 nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{border:0;border-radius:0;padding:16px 2px;font-size:.9rem}
 nav button.on{color:var(--acc);font-weight:700;box-shadow:inset 0 3px var(--acc)}
@@ -2146,17 +2150,18 @@ function streak(){
 function go(t){tab=t;queue=[];editing=t==='add'?editing:null;render()}
 function render(){
  window.speechSynthesis?.cancel();
+ scrollTo(0,0);
  $('nav').innerHTML=[['study','📖<br>Estudar'],['add','➕<br>Adicionar'],['list','🗂️<br>Fichas'],['cfg','⚙️<br>Ajustes']].map(([k,v])=>`<button class="${tab===k?'on':''}" onclick="editing=null;go('${k}')">${v}</button>`).join('');
  ({study:home,add:form,list,cfg})[tab]();
 }
 function home(){
  const s=streak(),d=decks();
- app.innerHTML=`<h1>Mente Afiada</h1><p>${s} ${s===1?'dia seguido':'dias seguidos'}. ${log().rev} respostas hoje. ${cards.length} fichas.</p>
+ app.innerHTML=`<div class="top"><h1>Mente Afiada</h1><p>${s} ${s===1?'dia seguido':'dias seguidos'}. ${log().rev} respostas hoje. ${cards.length} fichas.</p>
  ${cards.length>10&&Date.now()-(meta.lastBackup||0)>7*DAY?'<p><b>Seu backup está atrasado. Salve um em Ajustes.</b></p>':''}
  <button class="p" id="all">Estudar tudo misturado (${dueList().length})</button>
  <div class="seg">${[['tap','Só tocar'],['pick','Escolher'],['type','Digitar']].map(([k,v])=>`<button data-m="${k}" class="${(meta.mode||'tap')===k?'p':''}">${v}</button>`).join('')}</div>
  <div class="seg">${[['au','🔊 Áudio',meta.auto!==false],['cz','Lacunas',meta.cloze!==false],['rv','⇄ Inverter',reverse]].map(([k,t,on])=>`<button id="${k}" aria-pressed="${on}">${on?'✓ ':''}${t}</button>`).join('')}</div>
- <h2>Baralhos</h2>${d.map((x,i)=>`<button class="deck" data-i="${i}"><span>${esc(x)}</span><b>${dueList(x).length}</b></button>`).join('')||'<p>Nenhuma ficha ainda. Toque em Adicionar.</p>'}`;
+ <h2>Baralhos</h2></div>${d.map((x,i)=>`<button class="deck" data-i="${i}"><span>${esc(x)}</span><b>${dueList(x).length}</b></button>`).join('')||'<p>Nenhuma ficha ainda. Toque em Adicionar.</p>'}`;
  $('rv').onclick=()=>{reverse=!reverse;home()};
  $('au').onclick=()=>{meta.auto=meta.auto===false;save('meta',meta);home()};
  $('cz').onclick=()=>{meta.cloze=meta.cloze===false;save('meta',meta);home()};
@@ -2165,7 +2170,7 @@ function home(){
  app.querySelectorAll('.deck').forEach(b=>b.onclick=()=>start(d[b.dataset.i]));
 }
 function start(deck){
- cram=false;undo.length=0;queue=dueList(deck);
+ scrollTo(0,0);cram=false;undo.length=0;queue=dueList(deck);
  if(!queue.length){cram=true;queue=cards.filter(c=>!c.ref&&(!deck||c.deck===deck))}
  for(let i=queue.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[queue[i],queue[j]]=[queue[j],queue[i]]}
  queue=queue.slice(0,50);
@@ -2283,7 +2288,7 @@ function form(){
  <p>Lacuna (opcional): toque na palavra do exemplo que quer esconder.</p><div id="chips"></div>
  <label class="check"><input type="checkbox" id="ref" ${(editing?c.ref:lastRef)?'checked':''}> Só guardar para consulta (não entra na revisão)</label>
  <button class="p" id="ok">Salvar ficha</button>
- ${editing?'':`<details><summary>Adicionar várias de uma vez</summary><p>Uma por linha: frente | verso | exemplo. Usa o baralho e o idioma acima.</p><textarea id="bulk" rows="6"></textarea><p></p><button id="imp">Salvar todas</button></details>`}`;
+ ${editing?'':`<details><summary>Adicionar várias de uma vez</summary><p>Uma por linha: frente | verso | exemplo, para adicionar lacunas Ex: Corroborar ; Confirmar com provas ; Os dados {{corroboram}} a hipótese. Usa o baralho e o idioma acima.</p><textarea id="bulk" rows="6"></textarea><p></p><button id="imp">Salvar todas</button></details>`}`;
  $('ex').oninput=chips;chips();
  const read=()=>{lastDeck=$('deck').value.trim()||'Geral';lastLang=$('lang').value;lastRef=$('ref').checked};
  $('ok').onclick=async()=>{
@@ -2312,10 +2317,10 @@ function form(){
 }
 function list(){
  const opts=(k,l)=>`<select id="${k}" aria-label="${l[0][1]}">${l.map(([v,t])=>`<option value="${esc(v)}" ${flt[k]===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
- app.innerHTML=`<h1>Suas fichas</h1><input id="q" type="search" placeholder="Buscar em tudo" value="${esc(flt.q)}"><details><summary id="sum">Filtros e ordem</summary>
+ app.innerHTML=`<div class="top"><h1>Suas fichas</h1><input id="q" type="search" placeholder="Buscar em tudo" value="${esc(flt.q)}"><details><summary id="sum">Filtros e ordem</summary>
  ${opts('deck',[['','Todos os baralhos'],...decks().map(d=>[d,d])])}
  ${opts('st',[['','Todas as situações'],['new','Novas'],['due','Para revisar'],['hard','Difíceis'],['ok','Dominadas'],['ref','Só consulta']])}
- ${opts('sort',[['','Relevância ou mais recentes'],['az','De A a Z']])}</details><p id="n"></p><div id="r"></div><div id="more" style="height:1px"></div>`;
+ ${opts('sort',[['','Relevância ou mais recentes'],['az','De A a Z']])}</details><p id="n"></p></div><div id="r"></div><div id="more" style="height:1px"></div>`;
  const is={new:c=>!c.seen&&!c.ref,due:c=>c.seen&&!c.ref&&c.due<=Date.now(),hard:c=>c.lapses>=3||c.ease<2.2,ok:c=>c.ivl>=21,ref:c=>c.ref};
  let found=[],shown=0;
  const more=()=>{
@@ -2327,7 +2332,7 @@ function list(){
   let l=cards.filter(c=>(!flt.deck||c.deck===flt.deck)&&(!flt.st||is[flt.st](c))).sort((a,b)=>b.id.localeCompare(a.id));
   l=search(l,flt.q);
   if(flt.sort)l=[...l].sort((a,b)=>a.f.localeCompare(b.f,'pt-BR'));
-  found=l;shown=0;$('r').innerHTML='';$('n').textContent=l.length+' fichas';more();
+  found=l;shown=0;scrollTo(0,0);$('r').innerHTML='';$('n').textContent=l.length+' fichas';more();
   io?.disconnect();io=new IntersectionObserver(e=>{if(e[0].isIntersecting&&shown<found.length){more();io.unobserve($('more'));io.observe($('more'))}},{rootMargin:'300px'});io.observe($('more'));
  };
  $('r').onclick=async e=>{
